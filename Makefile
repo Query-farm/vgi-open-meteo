@@ -25,7 +25,7 @@ HAYBARN_UNITTEST := $(TOOLS)/bin/haybarn-unittest
 WORKER           := $(CURDIR)/ci/worker
 TRANSPORT        ?= stdio
 EXPECTED_SKIP_REASONS ?= require-env OPEN_METEO_LIVE
-WORKER_CF        ?= https://vgi-open-meteo.rusty-bb6.workers.dev
+WORKER_CF        ?= https://open-meteo.vgi.query.farm
 
 # Default suite uses the local transports; test-cf hits the live deployment.
 test: test-unit test-sql-all

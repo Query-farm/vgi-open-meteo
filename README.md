@@ -8,7 +8,7 @@
   <a href="https://github.com/Query-farm/vgi-open-meteo/pkgs/container/vgi-open-meteo"><img alt="Container image" src="https://img.shields.io/badge/ghcr.io-image-2496ED?logo=docker&logoColor=white"></a>
   <a href="https://open-meteo.com"><img alt="Data: Open-Meteo" src="https://img.shields.io/badge/data-Open--Meteo-0A9396"></a>
   <a href="https://github.com/Query-farm"><img alt="DuckDB: VGI extension" src="https://img.shields.io/badge/DuckDB-VGI%20extension-FFF000?logo=duckdb&logoColor=black"></a>
-  <a href="https://vgi-open-meteo.rusty-bb6.workers.dev"><img alt="Live on Cloudflare Workers" src="https://img.shields.io/badge/live-Cloudflare%20Workers-F38020?logo=cloudflare&logoColor=white"></a>
+  <a href="https://open-meteo.vgi.query.farm"><img alt="Live on Cloudflare Workers" src="https://img.shields.io/badge/live-Cloudflare%20Workers-F38020?logo=cloudflare&logoColor=white"></a>
   <img alt="vgi-lint score 100/100" src="https://img.shields.io/badge/vgi--lint-100%2F100-brightgreen">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
 </p>
@@ -27,7 +27,7 @@ must be exactly that. Pick a transport:
 
 ```sql
 -- Hosted Cloudflare Worker (nothing to install)
-ATTACH 'open_meteo' AS m (TYPE vgi, LOCATION 'https://vgi-open-meteo.rusty-bb6.workers.dev');
+ATTACH 'open_meteo' AS m (TYPE vgi, LOCATION 'https://open-meteo.vgi.query.farm');
 
 -- Self-hosted HTTP server (see Docker, below)
 ATTACH 'open_meteo' AS m (TYPE vgi, LOCATION 'http://localhost:8000');
@@ -43,7 +43,7 @@ protocol **3.3** (`vgi.v3`; VGI TypeScript 0.50 / VGI RPC 0.29), which ships
 with the Haybarn 2.0 VGI extension. Haybarn 1.5 clients cannot attach.
 
 The hosted worker also answers in a browser — open
-<https://vgi-open-meteo.rusty-bb6.workers.dev> for the catalog tree, every
+<https://open-meteo.vgi.query.farm> for the catalog tree, every
 function's signature and docs, and a copy-paste `ATTACH` line.
 
 ### Run it yourself

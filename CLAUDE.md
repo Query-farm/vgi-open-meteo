@@ -346,7 +346,8 @@ real deploy, set the state-token key once: `make cf-secret` (random 32-byte hex 
 Workers isolates don't share memory, so a bind→scan query would otherwise fail
 when it lands on a different isolate. `make test-cf` runs the full sqllogictest
 suite against the deployment (`WORKER_CF`). Live at
-`https://vgi-open-meteo.rusty-bb6.workers.dev` — **this is the only deployment**.
+`https://open-meteo.vgi.query.farm` (Workers Custom Domain; the original
+`https://vgi-open-meteo.rusty-bb6.workers.dev` still answers) — **this is the only deployment**.
 `fly.toml`, the `Dockerfile` and `make deploy` still work, but no Fly app exists
 (there is no `vgi-open-meteo.fly.dev`; `make deploy` would create one, not update
 one), so `serve.ts` is exercised only by `make serve` / `make test-sql TRANSPORT=http`.
