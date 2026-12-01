@@ -8,7 +8,9 @@ name: CI
 
 on:
   push:
+    paths-ignore: [README.md]
   pull_request:
+    paths-ignore: [README.md]
   workflow_dispatch:
   # Daily run of the live Open-Meteo suite (the `live` job); push/PR CI stays offline.
   schedule:
