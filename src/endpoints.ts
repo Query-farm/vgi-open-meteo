@@ -390,6 +390,20 @@ export const ENDPOINTS: EndpointConfig[] = [
     defaultForecastDays: 1,
   },
   {
+    name: "previous_runs_hourly_range",
+    description:
+      "Hourly forecasts from successive earlier model runs over an explicit start_date/end_date range (archive back to 2021+ for some models).",
+    host: "previous-runs-api.open-meteo.com",
+    path: "/v1/forecast",
+    block: "hourly",
+    variables: PREVIOUS_RUNS_HOURLY,
+    args: { dateRange: true, timezone: true, units: true, models: true },
+    categories: ["weather", "forecast", "verification"],
+    category: "previous-runs",
+    cacheTtlMs: HOUR,
+    defaultForecastDays: 1,
+  },
+  {
     name: "ensemble_hourly",
     description:
       "Hourly ensemble forecast: control run plus up to 30 perturbed members, one column each.",

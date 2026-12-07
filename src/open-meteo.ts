@@ -6,7 +6,7 @@
 // query parameter (supplied here via the `apikey` ATTACH option). Responses
 // are cached per fully-resolved URL with a per-call TTL.
 
-const REQUEST_TIMEOUT_MS = 15_000;
+const REQUEST_TIMEOUT_MS = Number((globalThis as any).process?.env?.OPEN_METEO_TIMEOUT_MS ?? 15_000);
 
 /** Default cache TTL when a call doesn't specify one. */
 const DEFAULT_TTL_MS = 5 * 60 * 1000;

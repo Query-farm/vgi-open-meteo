@@ -76,6 +76,7 @@ historical_hourly
 marine_daily
 marine_hourly
 previous_runs_hourly
+previous_runs_hourly_range
 us_aqi_category
 uv_index_category
 weather_code_emoji
@@ -126,7 +127,7 @@ FROM duckdb_functions()
 WHERE database_name = 'open_meteo'
   AND tags['vgi.example_queries'] LIKE '%open_meteo.main.geocoding(%';
 ----
-22
+23
 
 # The browsable code table advertises the geocoded join too.
 query I
