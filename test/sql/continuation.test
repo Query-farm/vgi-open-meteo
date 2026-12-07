@@ -25,9 +25,11 @@ ATTACH 'open_meteo' AS open_meteo (TYPE vgi, LOCATION '{VGI_OPEN_METEO_WORKER}')
 # requests (weighted at most 10 Open-Meteo API calls and 100 locations each) and
 # answer the call in replies of up to 4 such requests, saying HAVE_MORE_OUTPUT
 # until the call is done; the client fetches each next reply with a continuation
-# tick (the table_in_out.continue log event). forecast_current asks for 11
-# variables, so a location weighs 1.1 calls, a request holds 9 locations and a
-# reply 36: the 40 distinct points below need two replies, i.e. one tick.
+# tick (the table_in_out.continue log event). Only the selected variables are
+# requested (projection pushdown), and the query below selects 11, so a location
+# weighs 1.1 calls, a request holds 9 locations and a reply 36: the 40 distinct
+# points need two replies, i.e. one tick. (Selecting only the provenance columns
+# would request one variable, weigh 1 call, and fit all 40 in one reply.)
 #
 # Request volume is kept modest on purpose (free tier): ~90 weighted calls here.
 
@@ -46,7 +48,9 @@ CALL truncate_duckdb_logs();
 
 statement ok
 CREATE TABLE batched AS
-SELECT g.x, w.grid_latitude, w.grid_longitude, w.response_timezone, w.utc_offset_seconds
+SELECT g.x, w.grid_latitude, w.grid_longitude, w.response_timezone, w.utc_offset_seconds,
+       w.temperature_2m, w.relative_humidity_2m, w.apparent_temperature, w.is_day, w.precipitation,
+       w.weather_code, w.cloud_cover, w.pressure_msl, w.wind_speed_10m, w.wind_direction_10m, w.wind_gusts_10m
 FROM grid g, LATERAL open_meteo.main.forecast_current(g.lat, g.lon, timezone := 'auto') AS w;
 
 # One row per point, each on its own outer row.
@@ -74,7 +78,9 @@ CALL disable_logging();
 # Row-by-row LATERAL sends each outer row as its own call, so every upstream
 # request is a single location (a bare JSON object, not an array). The returned
 # grid cell, resolved zone and offset are deterministic per coordinate, so they
-# must agree row for row — a misattributed location would shift them.
+# must agree row for row — a misattributed location would shift them. (The
+# weather values are not compared: the current conditions can turn over between
+# the two queries.)
 # ============================================================================
 
 statement ok
@@ -94,12 +100,16 @@ SELECT count(*) FROM single;
 40
 
 query I
-SELECT count(*) FROM (SELECT * FROM batched EXCEPT SELECT * FROM single);
+SELECT count(*) FROM (
+  SELECT x, grid_latitude, grid_longitude, response_timezone, utc_offset_seconds FROM batched
+  EXCEPT SELECT * FROM single);
 ----
 0
 
 query I
-SELECT count(*) FROM (SELECT * FROM single EXCEPT SELECT * FROM batched);
+SELECT count(*) FROM (
+  SELECT * FROM single
+  EXCEPT SELECT x, grid_latitude, grid_longitude, response_timezone, utc_offset_seconds FROM batched);
 ----
 0
 

@@ -16,20 +16,27 @@ describe("curated weather model", () => {
     }
   });
 
-  test("every returned field is selectable with its original name, type and a readable title", () => {
+  // The model is a curated subset of the physical columns: the functions return
+  // every Open-Meteo surface variable, and only reviewed ones become members.
+  // Every member must still name a real column with the same SQL type, and
+  // every column that is not an Open-Meteo variable (time, date, provenance,
+  // and all of geocoding/elevation) must be modelled.
+  test("members are real columns with their original name and type; non-variable columns are all modelled", () => {
     const sources = [
       ...ENDPOINTS.filter(e => weatherSemanticTags(e.name)["vgi.semantic_entity"])
-        .map(e => ({ tags: weatherSemanticTags(e.name), schema: blockSchema(e) })),
-      { tags: GEOCODING_SEMANTIC_TAGS, schema: GEOCODING_SCHEMA },
-      { tags: ELEVATION_SEMANTIC_TAGS, schema: ELEVATION_SCHEMA },
+        .map(e => ({ tags: weatherSemanticTags(e.name), schema: blockSchema(e), variables: new Set(e.variables.map(v => v.name)) })),
+      { tags: GEOCODING_SEMANTIC_TAGS, schema: GEOCODING_SCHEMA, variables: new Set<string>() },
+      { tags: ELEVATION_SEMANTIC_TAGS, schema: ELEVATION_SCHEMA, variables: new Set<string>() },
     ];
-    for (const { tags, schema } of sources) {
+    for (const { tags, schema, variables } of sources) {
       const fields = new Map(JSON.parse(resultColumnsSchema(schema)).map((f: any) => [f.name, f.type]));
       const selected: Member[] = JSON.parse(tags["vgi.semantic_members"]);
       const byId = new Map(selected.map(m => [m.member_id, m]));
       expect(byId.size).toBe(selected.length);
       const visible = selected.filter(m => m.column && !m.hidden);
-      expect(visible.map(m => m.column).sort()).toEqual([...fields.keys()].sort());
+      const columns = new Set(visible.map(m => m.column));
+      for (const c of columns) expect(fields.has(c)).toBe(true);
+      for (const name of fields.keys()) if (!variables.has(name)) expect(columns.has(name)).toBe(true);
       for (const m of visible) expect(m.member_id).toBe(m.column);
       const checkFilter = (filter: any): void => {
         if (filter.and) filter.and.forEach(checkFilter);

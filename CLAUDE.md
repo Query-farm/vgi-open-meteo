@@ -269,10 +269,29 @@ Also generated: `previous_runs_hourly` (previous-runs-api) and `ensemble_hourly`
   (`api.` → `customer-api.`, `archive-api.` → `customer-archive-api.`, …) **and**
   appends `&apikey=` — both are required together for the commercial tier.
 - `src/endpoints.ts` — `EndpointConfig` records: host, path, block kind, the
-  **curated fixed variable list** (`WeatherVar` = name + `kind`), and which args
-  the function accepts. This is the analog of the old `TripConfig`. The archive
-  API uses a narrower hourly var set (`ARCHIVE_HOURLY`) — no
-  visibility/uv_index/is_day, which the archive API 400s on.
+  **fixed variable list** (`WeatherVar` = name + `kind` + Open-Meteo's label,
+  which becomes the column comment), and which args the function accepts. This
+  is the analog of the old `TripConfig`. Each list is **every documented
+  surface variable** of its endpoint (from the open-meteo-website
+  `src/routes/en/docs/**/options.ts`), each one checked against the live API —
+  an unknown name is a 400 for the whole request, so verify a new name before
+  adding it. Left out on purpose: pressure-level variables, legacy aliases
+  (`weathercode`, `windspeed_10m_max`, …) and `minutely_15`. The columns a
+  function shipped with stay first, in their old order. Archive has its own sets
+  (`ARCHIVE_HOURLY`, `ARCHIVE_DAILY`: no visibility/UV/precipitation
+  probability; 100 m winds and 0–255 cm soil layers). A variable valid for the
+  endpoint can still be all-NULL for a location or model (tertiary swell,
+  archive albedo). Not yet widened: `previous_runs_*` and `ensemble_*`, whose
+  columns multiply per run/member.
+- **Projection pushdown decides what is requested.** `selection()` in
+  `defineWeatherFunction` reads the projected `params.outputSchema` and
+  requests (and weights, and parses) only the selected variables, so a 90-column
+  `forecast_daily` costs the same as a 3-column one; `SELECT *` asks for all of
+  them and weighs `vars/10` calls per location. A query that projects no
+  variable still requests the first one, or the response has no block and no
+  rows. Ensemble member columns map back to their base variable. Tests that
+  count requests or replies must project explicitly (`drive(..., project)` in
+  `weather-continuation.test.ts`, the selected columns in `continuation.test`).
 - `src/schemas.ts` — `blockSchema(config)` builds a block function's Arrow
   schema (UTC `time`, calendar `date` for daily blocks, and typed weather variables);
   plus the static `GEOCODING_SCHEMA` and `ELEVATION_SCHEMA`. `field()` carries
@@ -579,9 +598,14 @@ requested selection provenance, not resolved per-variable attribution. Never
 derive model-run/issue/lead times from retrieval time or model-update status.
 No unique run is supplied by these regular response APIs.
 
-Every physical output of a modeled function must have a visible member with
-the same identifier and SQL type, a readable title, and a reviewed definition.
-Simplify aggregate measures, not field availability. Forecast and archive rain
+The model is a **curated subset** of the physical columns. The functions return
+every Open-Meteo surface variable; only reviewed ones become members. Every
+member must name a real column with the same identifier and SQL type, a
+readable title, and a reviewed definition, and every column that is *not* an
+Open-Meteo variable (time, date, provenance, all of geocoding/elevation) must be
+modelled (`semantic.test.ts`). Add members by reviewing a variable, never by
+generating them from the variable list. Simplify aggregate measures, not field
+availability. Forecast and archive rain
 have different meanings. Snowfall depth uses cm in metric mode, precipitation
 water equivalent uses mm; both use inches in imperial mode. Hourly irradiance
 (W/m²) and daily radiant energy (MJ/m²) are different quantities. Coverage counts
@@ -595,7 +619,8 @@ is a supported probability summary; it is not a period event probability.
 The probability threshold is nominal (0.1 mm/hour), with source-native and
 interpolation caveats. Do not encode a universal exact threshold comparison.
 
-Every modeled weather variable needs an explicit `open_meteo.temporal` entry.
+Every modeled weather variable needs an explicit `open_meteo.temporal` entry,
+and only modelled variables get one (`provenance.test.ts` pins the two sets equal).
 Keep instantaneous values, preceding intervals, provider days, event times and
 source-dependent support distinct. Hourly bounds end at `time`; daily bounds
 start at `time`; current bounds use actual `current.interval` or remain NULL.

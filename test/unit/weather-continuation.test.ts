@@ -67,8 +67,29 @@ function decodeParents(md: Map<string, string> | undefined, n: number): number[]
   return Array.from(new Int32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4));
 }
 
-/** Run one input batch to completion: process, then a tick per "more". */
-async function drive(f: VgiFunction, input: Record<string, unknown[]>, named: Record<string, unknown> = {}): Promise<Reply[]> {
+/**
+ * The 11 variables forecast_current had before it carried every surface
+ * variable. Projecting them keeps the packing tests at 1.1 weighted calls per
+ * location, so their request/reply arithmetic is unchanged, and makes the
+ * tests select columns the way a real query does.
+ */
+const CURRENT_11 = [
+  "time", "temperature_2m", "relative_humidity_2m", "apparent_temperature", "is_day", "precipitation",
+  "weather_code", "cloud_cover", "pressure_msl", "wind_speed_10m", "wind_direction_10m", "wind_gusts_10m",
+  "grid_latitude",
+];
+
+/**
+ * Run one input batch to completion: process, then a tick per "more".
+ * `project` names the output columns the query selects (projection pushdown);
+ * omitted, every column is projected, as under SELECT *.
+ */
+async function drive(
+  f: VgiFunction,
+  input: Record<string, unknown[]>,
+  named: Record<string, unknown> = {},
+  project?: string[],
+): Promise<Reply[]> {
   const fields = Object.keys(input).map((k) => field(k, k.endsWith("_date") ? utf8() : float64(), true));
   const inputSchema = schema(fields);
   const bindCall = {
@@ -87,7 +108,13 @@ async function drive(f: VgiFunction, input: Record<string, unknown[]>, named: Re
     bind_call: bindCall,
     output_schema: bound.output_schema,
     bind_opaque_data: null,
-    projection_ids: null,
+    projection_ids: project
+      ? project.map((name) => {
+          const i = bound.output_schema.fields.findIndex((fld: { name: string }) => fld.name === name);
+          if (i < 0) throw new Error(`no output column ${name}`);
+          return i;
+        })
+      : null,
     pushdown_filters: null,
     join_keys: [],
     phase: 0,
@@ -138,7 +165,7 @@ test("a call's locations go out as multi-location requests, several replies, eac
   const lon: (number | null)[] = Array.from({ length: 50 }, (_, i) => -3 + i * 0.25);
   lat.push(lat[7], null);
   lon.push(lon[7], 5);
-  const replies = await drive(fn("forecast_current"), { latitude: lat, longitude: lon });
+  const replies = await drive(fn("forecast_current"), { latitude: lat, longitude: lon }, {}, CURRENT_11);
 
   expect(replies.map((r) => r.more)).toEqual([true, false]);
   expect(requests.length).toBe(6); // ceil(50 / 9)
@@ -176,7 +203,7 @@ test("required dates travel as per-location lists; same point, other dates is an
     longitude: [13.41, 13.41, 139.69, 13.41],
     start_date: ["2024-06-01", "2024-01-01", "2024-06-01", "2024-06-01"],
     end_date: ["2024-06-02", "2024-01-02", "2024-06-02", "2024-06-02"],
-  });
+  }, {}, ["time", "temperature_2m_max"]);
   expect(requests.length).toBe(1);
   expect(requests[0].searchParams.get("latitude")).toBe("52.52,52.52,35.69");
   expect(requests[0].searchParams.get("start_date")).toBe("2024-06-01,2024-01-01,2024-06-01");
@@ -189,7 +216,54 @@ test("a reply holds at most REQUESTS_PER_REPLY requests", async () => {
   const n = 9 * REQUESTS_PER_REPLY * 2 + 1;
   const lat = Array.from({ length: n }, (_, i) => -60 + i * 0.5);
   const lon = Array.from({ length: n }, () => 10);
-  const replies = await drive(fn("forecast_current"), { latitude: lat, longitude: lon });
+  const replies = await drive(fn("forecast_current"), { latitude: lat, longitude: lon }, {}, CURRENT_11);
   expect(replies.map((r) => r.more)).toEqual([true, true, false]);
   expect(replies.map((r) => r.rows.length)).toEqual([36, 36, 1]);
+});
+
+// ---------------------------------------------------------------------------
+// Projection pushdown: a call requests only the variables the query selects.
+// ---------------------------------------------------------------------------
+
+const requested = (block: string) => requests[0]!.searchParams.get(block)!.split(",");
+
+test("a projected call requests only the selected variables", async () => {
+  const replies = await drive(fn("forecast_daily"), { latitude: [52.52], longitude: [13.41] }, {},
+    ["time", "temperature_2m_max", "sunshine_duration"]);
+  expect(requested("daily")).toEqual(["temperature_2m_max", "sunshine_duration"]);
+  expect(replies[0].rows[0].temperature_2m_max).toBe(52.52);
+});
+
+test("an unprojected call (SELECT *) requests every variable", async () => {
+  await drive(fn("forecast_daily"), { latitude: [52.52], longitude: [13.41] });
+  const all = requested("daily");
+  expect(all).toContain("sunshine_duration");
+  expect(all).toContain("daylight_duration");
+  expect(all.length).toBeGreaterThan(70);
+});
+
+test("projecting no variable still requests one, so the rows exist", async () => {
+  const replies = await drive(fn("forecast_daily"), { latitude: [52.52], longitude: [13.41] }, {}, ["time"]);
+  expect(requested("daily")).toEqual(["weather_code"]);
+  expect(replies[0].rows.length).toBe(1);
+});
+
+test("a projected ensemble member requests its base variable", async () => {
+  await drive(fn("ensemble_hourly"), { latitude: [52.52], longitude: [13.41] }, {}, ["time", "temperature_2m_member07"]);
+  expect(requested("hourly")).toEqual(["temperature_2m"]);
+});
+
+test("the request weight follows the projection, not the schema width", async () => {
+  // 37 locations: 1 weighted call each when one variable is selected, so all
+  // fit four requests (one reply). SELECT * on 65 variables weighs 6.5 each:
+  // one location per request and ten replies.
+  const lat = Array.from({ length: 37 }, (_, i) => -60 + i);
+  const lon = Array.from({ length: 37 }, () => 10);
+  const narrow = await drive(fn("forecast_current"), { latitude: lat, longitude: lon }, {}, ["time", "temperature_2m"]);
+  expect(narrow.length).toBe(1);
+  requests = [];
+  _resetCaches();
+  const wide = await drive(fn("forecast_current"), { latitude: lat, longitude: lon });
+  expect(requests.length).toBe(37);
+  expect(wide.length).toBe(10);
 });

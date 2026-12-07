@@ -51,12 +51,13 @@ import {
   type VgiBatch,
   type VgiDataType,
   type VgiFunction,
+  type VgiSchema,
 } from "vgi/worker-cf";
 import type { ArgumentConstraints } from "vgi";
 import type { OutputCollector } from "vgi-rpc";
 
 import { COMPOSED_EXAMPLES_BY_FUNCTION } from "./composed-examples.js";
-import { ENDPOINTS, type EndpointConfig } from "./endpoints.js";
+import { ENDPOINTS, type EndpointConfig, type WeatherVar } from "./endpoints.js";
 import { blockSchema, ELEVATION_SCHEMA, GEOCODING_SCHEMA, resultColumnsSchema } from "./schemas.js";
 
 // Catalog-qualified name for example SQL. VGI example rules (and DuckDB itself,
@@ -376,7 +377,25 @@ function blockFunctionTags(
 function defineWeatherFunction(config: EndpointConfig): VgiFunction {
   const outputSchema = blockSchema(config);
   const isCurrent = config.block === "current";
-  const variableList = (config.requestVariables ?? config.variables.map((v) => v.name)).join(",");
+  // Projection pushdown: params.outputSchema holds only the columns the query
+  // selects, so each call requests just those variables. That keeps a
+  // 70-column function as cheap as a 3-column one: Open-Meteo bills
+  // max(1, variables/10) calls per location, and a response's size scales with
+  // its variables. SELECT * still requests all of them.
+  const selection = (params: { outputSchema: VgiSchema }): { request: string[]; parse: WeatherVar[] } => {
+    const projected = new Set(params.outputSchema.fields.map((f) => f.name));
+    const parse = config.variables.filter((v) => projected.has(v.name));
+    // The ensemble endpoint is asked for a base variable and answers with its
+    // control and member columns, so map projected columns back to their base.
+    const request = config.requestVariables
+      ? config.requestVariables.filter((base) =>
+          parse.some((v) => v.name === base || v.name.startsWith(`${base}_member`)))
+      : parse.map((v) => v.name);
+    // A query that projects no variable (only `time`, or count(*)) still needs
+    // one requested, or the response has no block and therefore no rows.
+    if (request.length === 0) request.push(config.requestVariables?.[0] ?? config.variables[0]!.name);
+    return { request, parse };
+  };
   const { args, namedArgs, argDefaults, argDocs, argConstraints } = buildArgSpec(config);
   const qname = QUALIFY(config.name);
 
@@ -500,11 +519,9 @@ function defineWeatherFunction(config: EndpointConfig): VgiFunction {
     });
   }
 
-  const variableCount = variableList.split(",").length;
-
   /** The query every request of a call shares: everything but the locations. */
   const baseQuery = (params: RowTransformProcessParams<Record<string, any>>, selectedModel: string): OmQuery => {
-    const q: OmQuery = { timeformat: "unixtime", [config.block]: variableList };
+    const q: OmQuery = { timeformat: "unixtime", [config.block]: selection(params).request.join(",") };
     if (config.args.timezone) q.timezone = (params.args.timezone as string) || "GMT";
     if (config.args.units) {
       q.temperature_unit = params.args.temperature_unit;
@@ -523,13 +540,16 @@ function defineWeatherFunction(config: EndpointConfig): VgiFunction {
   };
 
   /** Weighted API calls one location costs (see callWeight). */
-  const locationWeight = (params: RowTransformProcessParams<Record<string, any>>) => (loc: LocationInput): number => {
-    const days = config.args.dateRange
-      ? rangeDays(loc.start, loc.end)
-      : config.args.forecastDays
-        ? Math.max(1, Number(params.args.forecast_days) + Number(params.args.past_days))
-        : 1;
-    return callWeight(variableCount, days);
+  const locationWeight = (params: RowTransformProcessParams<Record<string, any>>) => {
+    const variableCount = selection(params).request.length;
+    return (loc: LocationInput): number => {
+      const days = config.args.dateRange
+        ? rangeDays(loc.start, loc.end)
+        : config.args.forecastDays
+          ? Math.max(1, Number(params.args.forecast_days) + Number(params.args.past_days))
+          : 1;
+      return callWeight(variableCount, days);
+    };
   };
 
   /**
@@ -546,6 +566,7 @@ function defineWeatherFunction(config: EndpointConfig): VgiFunction {
     const apikey = apiKeyFromParams(params);
     const selectedModel = config.args.model ? modelSelection(params.args.model) : "provider_default";
     const base = baseQuery(params, selectedModel);
+    const variables = selection(params).parse;
 
     const requests: number[] = [];
     while (requests.length < REQUESTS_PER_REPLY && plan.next < plan.requestEnd.length) requests.push(plan.next++);
@@ -568,20 +589,20 @@ function defineWeatherFunction(config: EndpointConfig): VgiFunction {
 
     const cols: Record<string, any[]> = { time: [] };
     if (config.block === "daily") cols.date = [];
-    for (const v of config.variables) cols[v.name] = [];
+    for (const v of variables) cols[v.name] = [];
     for (const f of contextFields(config.name)) cols[f.name] = [];
     const parentRows: number[] = [];
 
     for (const { from, resp, locations } of responses) {
       for (let j = 0; j < locations.length; j++) {
         const data = locations[j];
-        const block = parseBlock(data?.[config.block], config.variables, isCurrent,
+        const block = parseBlock(data?.[config.block], variables, isCurrent,
           config.block === "daily" ? (data?.utc_offset_seconds ?? NaN) : undefined);
         const context = responseContext(config, { data, retrievedAt: resp.retrievedAt }, selectedModel, block.time);
         for (const row of rowsOfLocation(plan, from + j)) {
           appendAll(cols.time, block.time);
           if (config.block === "daily") appendAll(cols.date, block.date);
-          for (const v of config.variables) appendAll(cols[v.name], block[v.name]);
+          for (const v of variables) appendAll(cols[v.name], block[v.name]);
           for (const [name, values] of Object.entries(context)) appendAll(cols[name], values);
           for (let k = 0; k < block.time.length; k++) parentRows.push(row);
         }

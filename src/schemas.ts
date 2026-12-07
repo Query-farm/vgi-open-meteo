@@ -116,15 +116,13 @@ export function blockSchema(config: EndpointConfig): VgiSchema {
   if (config.block === "daily") {
     fields.push(field("date", dateDay(), "Provider's day label in the requested timezone (default auto). Uses the response's fixed UTC offset, ignoring DST changes within it."));
   }
-  // One shared comment per weather variable: the column name is the Open-Meteo
-  // variable name, and its unit is stated once in the function doc (and per
-  // member in vgi.semantic_members where present), which keeps the
-  // vgi.result_columns_schema tag inside the 4,000-character agent limit.
-  const varComment = config.args.units
-    ? "Open-Meteo variable; unit per *_unit args."
-    : "Open-Meteo variable; API default unit.";
+  // Each weather column carries Open-Meteo's own label; the column name is the
+  // API variable name. Units depend on the *_unit args (or are the API's
+  // defaults), so they are stated per member in vgi.semantic_members where the
+  // semantic model covers the column, not here.
+  const unitNote = config.args.units ? "unit per *_unit args" : "API default unit";
   for (const v of config.variables) {
-    fields.push(field(v.name, arrowType(v), varComment));
+    fields.push(field(v.name, arrowType(v), `${v.label ?? "Open-Meteo variable"}; ${unitNote}.`));
   }
   for (const f of contextFields(config.name)) {
     const type = f.type === "VARCHAR" ? utf8() : f.type === "INTEGER" ? int32()

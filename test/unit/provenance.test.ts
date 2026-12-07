@@ -3,6 +3,7 @@ import { ENDPOINTS } from "../../src/endpoints.js";
 import { _resetCaches, omGet, omGetWithMetadata } from "../../src/open-meteo.js";
 import { modelSelection, responseContext } from "../../src/provenance.js";
 import { temporalTags } from "../../src/temporal.js";
+import { weatherSemanticTags } from "../../src/semantic.js";
 
 const endpoint = (name: string) => ENDPOINTS.find(e => e.name === name)!;
 const time = 1704067200n * 1_000_000n;
@@ -87,13 +88,18 @@ test("current windows use the supplied duration and preserve unknown bounds", ()
   }
 });
 
-test("all weather variables have explicit structured reporting support", () => {
+test("every modelled weather variable has explicit structured reporting support", () => {
   for (const e of ENDPOINTS) {
     const serialized = temporalTags(e.name)["open_meteo.temporal"];
     if (!serialized) continue;
     const contract = JSON.parse(serialized);
     expect(contract.version).toBe(1);
-    expect(Object.keys(contract.members).sort()).toEqual(e.variables.map(v => v.name).sort());
+    const variables = new Set(e.variables.map(v => v.name));
+    const modelled = (JSON.parse(weatherSemanticTags(e.name)["vgi.semantic_members"]) as { column?: string }[])
+      .map(m => m.column).filter((c): c is string => !!c && variables.has(c));
+    // Support only for real variables, and for every variable the semantic model exposes.
+    for (const name of Object.keys(contract.members)) expect(variables.has(name)).toBe(true);
+    expect(Object.keys(contract.members).sort()).toEqual([...new Set(modelled)].sort());
   }
   const support = (entity: string, field: string) => JSON.parse(temporalTags(entity)["open_meteo.temporal"]).members[field];
   expect(support("forecast_hourly", "dew_point_2m")).toEqual({ support: "instant", time_member: "time" });
