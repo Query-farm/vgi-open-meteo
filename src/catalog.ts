@@ -19,6 +19,7 @@ import {
 } from "vgi/worker-cf";
 
 import { COMPOSED_EXAMPLES } from "./composed-examples.js";
+import { MODELS_VIEW } from "./models.js";
 import { allWeatherFunctions } from "./functions.js";
 import { WEATHER_MACROS } from "./macros.js";
 import { ATTACH_OPTION_SPECS, encodeAttachOpaqueData } from "./attach-options.js";
@@ -124,6 +125,7 @@ const SCHEMA_CATEGORIES = [
 // Public analyst prompts for `vgi-lint simulate`. Expected queries and tool
 // requirements live in vgi-agent-tests.yaml so agents never see their graders.
 const AGENT_TEST_TASKS = [
+  { name: "discover_climate_models", prompt: "List the documented climate projection model ids and names, ordered by id." },
   {
     name: "berlin_current_conditions",
     prompt: "Describe the current weather in Berlin: temperature, a text summary, an emoji, and the wind direction as a compass point.",
@@ -365,7 +367,7 @@ export const openMeteoCatalog: CatalogDescriptor = {
         "vgi.example_queries": JSON.stringify(SCHEMA_EXAMPLE_QUERIES),
         domain: "weather",
       },
-      views: [WEATHER_CODES_VIEW],
+      views: [WEATHER_CODES_VIEW, MODELS_VIEW],
       functions: allWeatherFunctions,
       macros: WEATHER_MACROS,
     },

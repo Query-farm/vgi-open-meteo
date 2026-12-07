@@ -1,0 +1,511 @@
+{
+  "source_revision": "c312c7edfc1558888bdccad5a0a683d66ae07f1d",
+  "checked_on": "2026-12-06",
+  "families": {
+    "forecast": {
+      "source_url": "https://raw.githubusercontent.com/open-meteo/open-meteo-website/c312c7edfc1558888bdccad5a0a683d66ae07f1d/src/routes/en/docs/options.ts",
+      "models": [
+        {
+          "id": "best_match",
+          "name": "Best match",
+          "notes": ""
+        },
+        {
+          "id": "ecmwf_ifs",
+          "name": "ECMWF IFS HRES 9km",
+          "notes": ""
+        },
+        {
+          "id": "ecmwf_ifs025",
+          "name": "ECMWF IFS 0.25°",
+          "notes": ""
+        },
+        {
+          "id": "ecmwf_aifs025_single",
+          "name": "ECMWF AIFS 0.25° Single",
+          "notes": ""
+        },
+        {
+          "id": "cma_grapes_global",
+          "name": "CMA GRAPES Global",
+          "notes": ""
+        },
+        {
+          "id": "bom_access_global",
+          "name": "BOM ACCESS Global",
+          "notes": "Discontinued 2025-06-26"
+        },
+        {
+          "id": "ncep_gfs_seamless",
+          "name": "NCEP GFS Seamless",
+          "notes": ""
+        },
+        {
+          "id": "ncep_gfs_global",
+          "name": "NCEP GFS Global 0.11°/0.25°",
+          "notes": ""
+        },
+        {
+          "id": "ncep_rrfs_north_america",
+          "name": "NCEP RRFS North America",
+          "notes": ""
+        },
+        {
+          "id": "ncep_rrfs_conus",
+          "name": "NCEP RRFS U.S. CONUS",
+          "notes": ""
+        },
+        {
+          "id": "ncep_hrrr_conus",
+          "name": "NCEP HRRR U.S. CONUS",
+          "notes": "Discontinues with future RRFSv2 release"
+        },
+        {
+          "id": "ncep_nbm_conus",
+          "name": "NCEP NBM U.S. CONUS",
+          "notes": ""
+        },
+        {
+          "id": "ncep_nam_conus",
+          "name": "NCEP NAM U.S. CONUS",
+          "notes": "Discontinued 2026-11-01"
+        },
+        {
+          "id": "ncep_aigfs025",
+          "name": "NCEP AIGFS 0.25°",
+          "notes": ""
+        },
+        {
+          "id": "ncep_hgefs025_ensemble_mean",
+          "name": "NCEP HGEFS 0.25° Ensemble Mean",
+          "notes": ""
+        },
+        {
+          "id": "jma_seamless",
+          "name": "JMA Seamless",
+          "notes": ""
+        },
+        {
+          "id": "jma_msm",
+          "name": "JMA MSM",
+          "notes": ""
+        },
+        {
+          "id": "jma_gsm",
+          "name": "JMA GSM",
+          "notes": ""
+        },
+        {
+          "id": "kma_seamless",
+          "name": "KMA Seamless",
+          "notes": "Discontinued 2026-03-31"
+        },
+        {
+          "id": "kma_ldps",
+          "name": "KMA LDPS",
+          "notes": "Discontinued 2026-03-31"
+        },
+        {
+          "id": "kma_gdps",
+          "name": "KMA GDPS",
+          "notes": "Discontinued 2026-03-31"
+        },
+        {
+          "id": "dwd_icon_seamless",
+          "name": "DWD ICON Seamless",
+          "notes": ""
+        },
+        {
+          "id": "dwd_icon_global",
+          "name": "DWD ICON Global",
+          "notes": "Native grid since 30 Nov 2026"
+        },
+        {
+          "id": "dwd_icon_global_native",
+          "name": "DWD ICON Global Native",
+          "notes": ""
+        },
+        {
+          "id": "dwd_aicon_global_native",
+          "name": "DWD AICON Global Native",
+          "notes": ""
+        },
+        {
+          "id": "dwd_icon_eu",
+          "name": "DWD ICON EU",
+          "notes": "Native grid since 30 Nov 2026"
+        },
+        {
+          "id": "dwd_icon_eu_native",
+          "name": "DWD ICON EU Native",
+          "notes": ""
+        },
+        {
+          "id": "dwd_icon_d2",
+          "name": "DWD ICON D2",
+          "notes": "Native grid since 30 Nov 2026"
+        },
+        {
+          "id": "dwd_icon_d2_native",
+          "name": "DWD ICON D2 Native",
+          "notes": ""
+        },
+        {
+          "id": "dwd_icon_d2_ruc_native",
+          "name": "DWD ICON D2 RUC Native",
+          "notes": ""
+        },
+        {
+          "id": "cmc_gem_seamless",
+          "name": "GEM Seamless",
+          "notes": ""
+        },
+        {
+          "id": "cmc_gem_gdps",
+          "name": "GEM Global",
+          "notes": ""
+        },
+        {
+          "id": "cmc_gem_rdps",
+          "name": "GEM Regional",
+          "notes": ""
+        },
+        {
+          "id": "cmc_gem_hrdps",
+          "name": "GEM HRDPS Continental",
+          "notes": ""
+        },
+        {
+          "id": "cmc_gem_hrdps_west",
+          "name": "GEM HRDPS West",
+          "notes": ""
+        },
+        {
+          "id": "meteofrance_seamless",
+          "name": "Météo-France Seamless",
+          "notes": ""
+        },
+        {
+          "id": "meteofrance_arpege_world",
+          "name": "Météo-France ARPEGE World",
+          "notes": ""
+        },
+        {
+          "id": "meteofrance_arpege_europe",
+          "name": "Météo-France ARPEGE Europe",
+          "notes": ""
+        },
+        {
+          "id": "meteofrance_arome_france",
+          "name": "Météo-France AROME France",
+          "notes": ""
+        },
+        {
+          "id": "meteofrance_arome_france_hd",
+          "name": "Météo-France AROME France HD",
+          "notes": ""
+        },
+        {
+          "id": "italia_meteo_arpae_icon_2i",
+          "name": "ItaliaMeteo ARPAE ICON 2I",
+          "notes": ""
+        },
+        {
+          "id": "metno_seamless",
+          "name": "MET Norway Nordic Seamless (with ECMWF)",
+          "notes": ""
+        },
+        {
+          "id": "metno_nordic",
+          "name": "MET Norway Nordic",
+          "notes": ""
+        },
+        {
+          "id": "knmi_seamless",
+          "name": "KNMI Seamless (with ECMWF)",
+          "notes": ""
+        },
+        {
+          "id": "knmi_harmonie_arome_europe",
+          "name": "KNMI Harmonie AROME Europe",
+          "notes": ""
+        },
+        {
+          "id": "knmi_harmonie_arome_netherlands",
+          "name": "KNMI Harmonie AROME Netherlands",
+          "notes": ""
+        },
+        {
+          "id": "dmi_seamless",
+          "name": "DMI Seamless (with ECMWF)",
+          "notes": ""
+        },
+        {
+          "id": "dmi_harmonie_arome_europe",
+          "name": "DMI Harmonie AROME Europe",
+          "notes": ""
+        },
+        {
+          "id": "ukmo_seamless",
+          "name": "UK Met Office Seamless",
+          "notes": ""
+        },
+        {
+          "id": "ukmo_global_deterministic_10km",
+          "name": "UK Met Office Global 10km",
+          "notes": ""
+        },
+        {
+          "id": "ukmo_uk_deterministic_2km",
+          "name": "UK Met Office UK 2km",
+          "notes": ""
+        },
+        {
+          "id": "meteoswiss_icon_seamless",
+          "name": "MeteoSwiss ICON Seamless",
+          "notes": ""
+        },
+        {
+          "id": "meteoswiss_icon_ch1",
+          "name": "MeteoSwiss ICON CH1",
+          "notes": ""
+        },
+        {
+          "id": "meteoswiss_icon_ch2",
+          "name": "MeteoSwiss ICON CH2",
+          "notes": ""
+        },
+        {
+          "id": "geosphere_seamless",
+          "name": "GeoSphere Seamless (with ECMWF)",
+          "notes": ""
+        },
+        {
+          "id": "geosphere_claef_austria",
+          "name": "GeoSphere C-LAEF Austria",
+          "notes": ""
+        },
+        {
+          "id": "geosphere_arome_austria",
+          "name": "GeoSphere AROME Austria",
+          "notes": "Discontinued 2026-11-04"
+        },
+        {
+          "id": "chmi_aladin_seamless",
+          "name": "CHMI Aladin Seamless",
+          "notes": ""
+        },
+        {
+          "id": "chmi_aladin_central_europe_2km",
+          "name": "CHMI Aladin Central Europe 2km",
+          "notes": ""
+        },
+        {
+          "id": "chmi_aladin_cz_1km",
+          "name": "CHMI Aladin CZ 1km",
+          "notes": ""
+        }
+      ]
+    },
+    "historical": {
+      "source_url": "https://raw.githubusercontent.com/open-meteo/open-meteo-website/c312c7edfc1558888bdccad5a0a683d66ae07f1d/src/routes/en/docs/historical-weather-api/options.ts",
+      "models": [
+        {
+          "id": "best_match",
+          "name": "Best match",
+          "notes": "ECMWF IFS & ERA5"
+        },
+        {
+          "id": "ecmwf_ifs",
+          "name": "ECMWF IFS",
+          "notes": "9 km, Global, 2017 onwards"
+        },
+        {
+          "id": "ecmwf_ifs_analysis_long_window",
+          "name": "ECMWF IFS Analysis Long-Window",
+          "notes": "9 km, 6-Hourly Measurements"
+        },
+        {
+          "id": "era5_seamless",
+          "name": "ERA5-Seamless",
+          "notes": "ERA5 & ERA5-Land combined"
+        },
+        {
+          "id": "era5",
+          "name": "ERA5",
+          "notes": "25 km, Global"
+        },
+        {
+          "id": "era5_land",
+          "name": "ERA5-Land",
+          "notes": "10 km, Global"
+        },
+        {
+          "id": "era5_ensemble",
+          "name": "ERA5-Ensemble",
+          "notes": "0.5° ~55km, Global"
+        },
+        {
+          "id": "cerra",
+          "name": "CERRA",
+          "notes": "5 km, Europe, 1985 to June 2021"
+        }
+      ]
+    },
+    "ensemble": {
+      "source_url": "https://raw.githubusercontent.com/open-meteo/open-meteo-website/c312c7edfc1558888bdccad5a0a683d66ae07f1d/src/routes/en/docs/ensemble-api/options.ts",
+      "models": [
+        {
+          "id": "dwd_icon_seamless_eps",
+          "name": "DWD ICON EPS Seamless",
+          "notes": ""
+        },
+        {
+          "id": "dwd_icon_global_eps",
+          "name": "DWD ICON EPS Global",
+          "notes": ""
+        },
+        {
+          "id": "dwd_icon_global_eps_native",
+          "name": "DWD ICON EPS Global Native",
+          "notes": ""
+        },
+        {
+          "id": "dwd_icon_eu_eps",
+          "name": "DWD ICON EPS EU",
+          "notes": ""
+        },
+        {
+          "id": "dwd_icon_eu_eps_native",
+          "name": "DWD ICON EPS EU Native",
+          "notes": ""
+        },
+        {
+          "id": "dwd_icon_d2_eps",
+          "name": "DWD ICON EPS D2",
+          "notes": ""
+        },
+        {
+          "id": "dwd_icon_d2_eps_native",
+          "name": "DWD ICON EPS D2 Native",
+          "notes": ""
+        },
+        {
+          "id": "ncep_gefs_seamless",
+          "name": "GFS Ensemble Seamless",
+          "notes": ""
+        },
+        {
+          "id": "ncep_gefs025",
+          "name": "GFS Ensemble 0.25°",
+          "notes": ""
+        },
+        {
+          "id": "ncep_gefs05",
+          "name": "GFS Ensemble 0.5°",
+          "notes": ""
+        },
+        {
+          "id": "ncep_aigefs025",
+          "name": "AIGEFS 0.25°",
+          "notes": ""
+        },
+        {
+          "id": "ncep_rrfs_conus_ensemble",
+          "name": "RRFS CONUS",
+          "notes": ""
+        },
+        {
+          "id": "ecmwf_ifs025_ensemble",
+          "name": "ECMWF IFS 0.25° Ensemble",
+          "notes": ""
+        },
+        {
+          "id": "ecmwf_ifs_europe_ensemble",
+          "name": "ECMWF IFS 9 km (O1280) Europe Ensemble",
+          "notes": ""
+        },
+        {
+          "id": "ecmwf_aifs025_ensemble",
+          "name": "ECMWF AIFS 0.25° Ensemble",
+          "notes": ""
+        },
+        {
+          "id": "ecmwf_aifs_europe_ensemble",
+          "name": "ECMWF AIFS 31 km (N320) Europe Ensemble",
+          "notes": ""
+        },
+        {
+          "id": "ukmo_global_ensemble_20km",
+          "name": "UK MetOffice Global 20km",
+          "notes": ""
+        },
+        {
+          "id": "ukmo_uk_ensemble_2km",
+          "name": "UK MetOffice UK 2km",
+          "notes": ""
+        },
+        {
+          "id": "gem_global_ensemble",
+          "name": "GEM Global Ensemble",
+          "notes": ""
+        },
+        {
+          "id": "meteoswiss_icon_ch1_ensemble",
+          "name": "MeteoSwiss ICON CH1",
+          "notes": ""
+        },
+        {
+          "id": "meteoswiss_icon_ch2_ensemble",
+          "name": "MeteoSwiss ICON CH2",
+          "notes": ""
+        },
+        {
+          "id": "google_weathernext2_ensemble",
+          "name": "Google WeatherNext 2 Ensemble",
+          "notes": ""
+        }
+      ]
+    },
+    "climate": {
+      "source_url": "https://raw.githubusercontent.com/open-meteo/open-meteo-website/c312c7edfc1558888bdccad5a0a683d66ae07f1d/src/routes/en/docs/climate-api/options.ts",
+      "models": [
+        {
+          "id": "CMCC_CM2_VHR4",
+          "name": "CMCC_CM2_VHR4",
+          "notes": "30 km"
+        },
+        {
+          "id": "FGOALS_f3_H",
+          "name": "FGOALS_f3_H",
+          "notes": "28 km"
+        },
+        {
+          "id": "HiRAM_SIT_HR",
+          "name": "HiRAM_SIT_HR",
+          "notes": "25 km"
+        },
+        {
+          "id": "MRI_AGCM3_2_S",
+          "name": "MRI_AGCM3_2_S",
+          "notes": "20 km"
+        },
+        {
+          "id": "EC_Earth3P_HR",
+          "name": "EC_Earth3P_HR",
+          "notes": "29 km"
+        },
+        {
+          "id": "MPI_ESM1_2_XR",
+          "name": "MPI_ESM1_2_XR",
+          "notes": "51 km"
+        },
+        {
+          "id": "NICAM16_8S",
+          "name": "NICAM16_8S",
+          "notes": "31 km"
+        }
+      ]
+    }
+  }
+}

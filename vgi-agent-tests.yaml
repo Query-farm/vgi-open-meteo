@@ -156,3 +156,6 @@ tasks:
         JOIN open_meteo.main.air_quality_hourly(g.latitude, g.longitude, forecast_days := 2) AS a
           ON a.time = w.time
         WHERE w.precipitation = 0 AND a.us_aqi <= 50)
+
+  - name: discover_climate_models
+    reference_sql: SELECT model_id, name FROM open_meteo.main.models WHERE function_name = 'climate_daily' ORDER BY model_id

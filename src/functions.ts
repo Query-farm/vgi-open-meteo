@@ -278,7 +278,7 @@ function buildArgSpec(config: EndpointConfig): {
   if (config.args.model) {
     namedArgs.model = utf8();
     argDefaults.model = "best_match";
-    argDocs.model = "One Open-Meteo model selector (default best_match). " +
+    argDocs.model = `One Open-Meteo model selector (default best_match). Discover model_id in open_meteo.main.models WHERE function_name = '${config.name}'. ` +
       (config.args.dateRange ? "Use era5 for a consistent historical reanalysis product. " : "For example, gfs_global selects the GFS product. ") +
       "This records a requested selection, not the resolved source or model run of every variable. Comma-separated lists are not supported.";
     argConstraints.model = { pattern: "^[A-Za-z0-9_]+$" };
@@ -286,7 +286,7 @@ function buildArgSpec(config: EndpointConfig): {
   if (config.args.models) {
     namedArgs.models = utf8();
     argDefaults.models = config.defaultModels ?? "";
-    argDocs.models = "Comma-separated model ids (empty = Open-Meteo default).";
+    argDocs.models = `Comma-separated model ids (empty = Open-Meteo default). Discover model_id in open_meteo.main.models WHERE function_name = '${config.name}'. See notes and checked_on: this is a documented snapshot, not a live availability guarantee.`;
   }
   return { args, namedArgs, argDefaults, argDocs, argConstraints };
 }

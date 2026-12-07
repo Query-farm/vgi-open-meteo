@@ -88,3 +88,24 @@ make check   # everything CI runs: lint, unit tests, SQL tests, metadata lint
 MIT, see [LICENSE](LICENSE). Written by [Query.Farm](https://query.farm).
 
 Copyright 2026 Query Farm LLC - https://query.farm
+
+### Discover model selectors
+
+```sql
+SELECT model_id, name, notes, is_default, checked_on FROM open_meteo.main.models
+WHERE function_name = 'historical_hourly' ORDER BY model_id;
+SELECT time, temperature_2m FROM open_meteo.main.historical_hourly(
+  52.52, 13.41, '2024-06-01', '2024-06-02', model := 'era5');
+```
+
+Filter the lookup by the function you plan to call. `model` takes one id;
+`models` takes comma-separated ids. The bundled snapshot follows the provider's
+published selectors for forecast/previous-runs, archive, ensemble and climate,
+and includes the worker's default aliases. Read `notes`: some listed models are
+discontinued or have limited geographic/time coverage. A listed selector does not
+guarantee every output variable is available. New upstream values are not blocked.
+
+`source_url`, `source_revision` and `checked_on` identify the snapshot. Refresh it
+with `python3 scripts/refresh-models.py <open-meteo-website-commit-SHA>`, then run
+`make check`. The previous-runs documentation explicitly shares the forecast
+selector list: https://open-meteo.com/en/docs/previous-runs-api.

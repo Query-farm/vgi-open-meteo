@@ -168,6 +168,22 @@ SELECT count(*) FROM open_meteo.main.weather_codes;
 ----
 28
 
+
+query I
+SELECT count(*) FROM open_meteo.main.models WHERE function_name = 'climate_daily';
+----
+7
+
+query TT
+SELECT model_id, parameter_name FROM open_meteo.main.models WHERE function_name = 'historical_hourly' AND model_id = 'era5';
+----
+era5	model
+
+query I
+SELECT count(*) FROM open_meteo.main.models WHERE function_name = 'forecast_hourly' AND model_id = 'era5';
+----
+0
+
 statement ok
 DETACH open_meteo;
 
